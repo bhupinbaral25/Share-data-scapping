@@ -8,9 +8,25 @@ from utils import DataScrapper, required_columns
 DATA_DIR = Path("./newdata")
 
 
+def already_saved(date: str) -> bool:
+    """True if any symbol file already has a row for this trading date."""
+    for path in DATA_DIR.glob("*.csv"):
+        with path.open("rb") as fh:
+            fh.seek(0, 2)
+            fh.seek(max(fh.tell() - 512, 0))
+            tail = fh.read().decode("utf-8", "ignore").strip().splitlines()
+        if tail and tail[-1].endswith(f",{date}"):
+            return True
+    return False
+
+
 def save_data() -> None:
     scrapper = DataScrapper()
     try:
+        scrapper.open_today_page()
+        if already_saved(scrapper.date):
+            print(f"Trading date {scrapper.date} is already saved; nothing to do (market closed or re-run).")
+            return
         data = scrapper.get_clean_df(scrapper.get_scrape_data())
     finally:
         scrapper.quit()

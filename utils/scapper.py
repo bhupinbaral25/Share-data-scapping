@@ -1,4 +1,3 @@
-import sys
 import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -42,21 +41,23 @@ class DataScrapper:
         self.driver.set_page_load_timeout(PAGE_LOAD_TIMEOUT)
 
     def open_today_page(self) -> None:
-        """Load the share-price page and exit cleanly if today has no data."""
+        """Load the share-price page and take the trading date from the page itself.
+
+        The scheduled run can start hours late (even after midnight NPT), so the
+        clock is not a reliable trading date; the page's date picker is.
+        """
         self.driver.get(SHARE_PRICE_URL)
         WebDriverWait(self.driver, WAIT_TIMEOUT).until(
             EC.presence_of_element_located(
                 (By.XPATH, "//table[@id='headFixed']//tbody//tr")
             )
         )
-        page_date = self.driver.find_element(By.ID, "fromdate").get_attribute("value")
-        today = datetime.now(NEPAL_TZ).strftime("%Y-%m-%d")
-        if page_date and page_date != today:
-            print(
-                f"No floorsheet for today ({today}); "
-                f"latest available is {page_date}. Market likely closed."
-            )
-            sys.exit(0)
+        page_date = (self.driver.find_element(By.ID, "fromdate").get_attribute("value") or "").strip()
+        try:
+            self.date = datetime.strptime(page_date, "%Y-%m-%d").strftime("%d-%m-%Y")
+        except ValueError:
+            print(f"Unexpected page date {page_date!r}; using today's date {self.date}.")
+        print(f"Page shows trading date {self.date}.")
 
     def get_table_header(self) -> list:
         """Read the column names from the live table header."""
@@ -81,7 +82,7 @@ class DataScrapper:
         return rows
 
     def get_scrape_data(self) -> pd.DataFrame:
-        self.open_today_page()
+        """Scrape every page of the table. Call open_today_page() first."""
         header = self.get_table_header()
         if not header:
             raise RuntimeError("Could not read table header from page")
