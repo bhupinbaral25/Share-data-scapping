@@ -38,6 +38,15 @@ Symbol,Open,High,Low,Vol,Close,Prev. Close,Turnover,Date
 NABIL,640.00,640.00,621.00,"103,484.00",623.60,639.00,"65,026,439.50",25-07-2023
 ```
 
+### Backfilling missed days
+
+If runs were missed, recover past trading days from ShareSansar's date search
+(no browser needed; holidays are skipped, already-saved dates are left alone):
+
+```bash
+python scripts/backfill.py 2026-11-07 2026-12-19
+```
+
 ## Dashboard (GitHub Pages)
 
 Interactive charts for every symbol are published at
