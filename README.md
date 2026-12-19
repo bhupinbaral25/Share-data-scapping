@@ -1,5 +1,7 @@
 # NEPSE Share Data Scraper
 
+**📈 Live dashboard: https://bhupinbaral25.github.io/Share-data-scapping/**
+
 Automated daily scraper for Nepal Stock Exchange (NEPSE) share prices.
 A GitHub Actions workflow scrapes [ShareSansar's today share price page](https://www.sharesansar.com/today-share-price)
 every trading day and commits the data to this repository — one CSV file per stock symbol.
