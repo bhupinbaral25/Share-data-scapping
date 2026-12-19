@@ -36,6 +36,27 @@ Symbol,Open,High,Low,Vol,Close,Prev. Close,Turnover,Date
 NABIL,640.00,640.00,621.00,"103,484.00",623.60,639.00,"65,026,439.50",25-07-2023
 ```
 
+## Dashboard (GitHub Pages)
+
+Interactive charts for every symbol are published at
+**https://bhupinbaral25.github.io/Share-data-scapping/**:
+
+- Market overview: advancers/decliners, turnover, top gainers/losers/most active, and a
+  sortable, searchable table with 30-day sparklines.
+- Per-symbol page (`#/NABIL`): candlestick or line chart with SMA 20/50, volume, time ranges
+  (1M–All), trend signals (SMA position, RSI, volatility, 52-week position), full history table.
+- Compare up to 5 symbols, rebased to 0% at the start of the range (`#/NABIL?vs=NIMB,GBIME`).
+
+`.github/workflows/pages.yml` rebuilds and deploys the site after every successful scrape run
+(and on changes to `site/`). `scripts/build_site.py` turns `newdata/*.csv` into cleaned JSON
+(deduplicated by date, sorted) for the frontend in `site/`.
+
+Preview locally:
+
+```bash
+python scripts/build_site.py _site && python -m http.server -d _site 8000
+```
+
 ## Project structure
 
 ```text

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NEPSE Share Price Trends</title>
+  <meta name="description" content="Daily NEPSE share prices with interactive charts and trends, updated automatically.">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">NEPSE<span>Trends</span></a>
+    <div class="search">
+      <input id="search" type="search" placeholder="Search symbol… (press /)" autocomplete="off" list="symbol-list" aria-label="Search symbol">
+      <datalist id="symbol-list"></datalist>
+    </div>
+    <span id="updated" class="muted"></span>
+    <button id="theme" class="ghost" type="button" aria-label="Toggle dark mode">◐</button>
+  </header>
+
+  <main id="app">
+    <p class="muted loading">Loading market data…</p>
+  </main>
+
+  <!-- Market overview -->
+  <template id="tpl-overview">
+    <section class="tiles" id="market-tiles"></section>
+    <section class="movers">
+      <div class="card"><h3>Top gainers</h3><ol id="gainers" class="mover-list"></ol></div>
+      <div class="card"><h3>Top losers</h3><ol id="losers" class="mover-list"></ol></div>
+      <div class="card"><h3>Most active (turnover)</h3><ol id="active" class="mover-list"></ol></div>
+    </section>
+    <section class="card">
+      <div class="table-head">
+        <h2>All symbols <span id="count" class="muted"></span></h2>
+        <div class="seg" id="filter" role="group" aria-label="Filter">
+          <button data-f="active">Traded today</button>
+          <button data-f="all">All</button>
+          <button data-f="up">Gainers</button>
+          <button data-f="down">Losers</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="grid" id="symbols">
+          <thead><tr>
+            <th data-k="s">Symbol</th>
+            <th data-k="close" class="num">Close</th>
+            <th data-k="pct" class="num">Day %</th>
+            <th data-k="pct1m" class="num">1M %</th>
+            <th class="spark-col">30 days</th>
+            <th data-k="lo52" class="num">52W low</th>
+            <th data-k="hi52" class="num">52W high</th>
+            <th data-k="vol" class="num">Volume</th>
+            <th data-k="turnover" class="num">Turnover</th>
+            <th data-k="date" class="num">Last trade</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </template>
+
+  <!-- Symbol detail -->
+  <template id="tpl-detail">
+    <a href="#/" class="back">← All symbols</a>
+    <section class="hero">
+      <div>
+        <h1 id="d-symbol"></h1>
+        <div class="price-line">
+          <span id="d-close" class="price"></span>
+          <span id="d-change" class="delta"></span>
+          <span id="d-date" class="muted"></span>
+        </div>
+      </div>
+      <div class="compare">
+        <input id="cmp-input" list="symbol-list" placeholder="Compare with…" aria-label="Compare with symbol" autocomplete="off">
+        <div id="cmp-chips" class="chips"></div>
+      </div>
+    </section>
+
+    <section class="tiles" id="d-tiles"></section>
+
+    <section class="card chart-card">
+      <div class="toolbar">
+        <div class="seg" id="range" role="group" aria-label="Time range">
+          <button data-r="30">1M</button>
+          <button data-r="90">3M</button>
+          <button data-r="180">6M</button>
+          <button data-r="365" class="on">1Y</button>
+          <button data-r="1095">3Y</button>
+          <button data-r="0">All</button>
+        </div>
+        <div class="seg" id="ctype" role="group" aria-label="Chart type">
+          <button data-t="candle" class="on">Candles</button>
+          <button data-t="line">Line</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="sma20" checked><i class="sw s2"></i>SMA 20</label>
+        <label class="chk"><input type="checkbox" id="sma50" checked><i class="sw s7"></i>SMA 50</label>
+        <span id="period-ret" class="period"></span>
+      </div>
+      <div id="legend" class="legend"></div>
+      <div id="price-chart" class="chart"></div>
+      <div class="sub-label muted" id="vol-label">Volume</div>
+      <div id="vol-chart" class="chart small"></div>
+      <p id="gap-note" class="muted gap-note" hidden></p>
+    </section>
+
+    <section class="card">
+      <h2>Trend signals</h2>
+      <div id="signals" class="signals"></div>
+    </section>
+
+    <section class="card">
+      <div class="table-head">
+        <h2>Price history</h2>
+        <a id="d-csv" class="ghost-link" download>Download CSV</a>
+      </div>
+      <div class="table-wrap short">
+        <table class="grid" id="history">
+          <thead><tr>
+            <th>Date</th><th class="num">Open</th><th class="num">High</th><th class="num">Low</th>
+            <th class="num">Close</th><th class="num">Change %</th><th class="num">Volume</th><th class="num">Turnover</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </template>
+
+  <footer class="muted">
+    Data scraped daily from ShareSansar by GitHub Actions ·
+    <a href="https://github.com/bhupinbaral25/Share-data-scapping">Source on GitHub</a> ·
+    Charts by <a href="https://www.tradingview.com/">TradingView</a> Lightweight Charts
+  </footer>
+</body>
+</html>
